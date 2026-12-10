@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Skills hub",
+    "description": "Manage a central library of AI skills, choose per-project skill checkboxes and starter presets from the session header pill or Settings → Skills hub, edit reusable starter prompts, and import new skills from GitHub, local folders, or custom Markdown. Selected skills sync into <project>/.agents/skills/ so both Antigravity and native models see the same active skills.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "dsh-skills-hub",
+  "version": "1.2.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Per-project Skills launcher, reusable starter prompts, portable bundles, and multi-IDE manager for ZadLoop, VS Code, Cursor, and standalone CLI.",
+  "icon": "./icon.svg",
+  "bin": {
+    "skills-hub": "./bin/skills-hub.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "bin",
+    "scripts",
+    "vscode-extension",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "install.ps1",
+    "install.sh",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hossam2111/dsh-skills-hub.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hossam2111/dsh-skills-hub/issues"
+  },
+  "homepage": "https://github.com/hossam2111/dsh-skills-hub#readme",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/skills-hub.test.mjs",
+    "ui": "node ./bin/skills-hub.mjs ui",
+    "build:vsix": "node ./scripts/build-vsix.mjs",
+    "build:kit": "node ./scripts/build-share-kit.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
