@@ -1059,3 +1059,75 @@ test('SkillLibrary and bundle portability preserve license metadata without poll
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('favoriteSkills persist, toggle via HTTP & service, transfer in bundles, and clean up on skill delete', async () => {
+  const dir = makeTempDir()
+  let server
+  try {
+    const hub1 = join(dir, 'hub1')
+    const hub2 = join(dir, 'hub2')
+    const svc = new SkillsHubService({ hubDir: hub1 })
+    svc.createSkill({ slug: 'design-hillclimb', description: 'UI hillclimb council', body: 'Run hillclimb.', group: 'ui-design' })
+    svc.createSkill({ slug: 'api-craft', description: 'API conventions', body: 'Keep REST clean.', group: 'backend' })
+
+    // design-hillclimb is favorited by default when present
+    const st1 = svc.getState({})
+    assert.deepEqual(st1.favoriteSkills, ['design-hillclimb'])
+    assert.equal(st1.librarySkills.find((s) => s.slug === 'design-hillclimb')?.favorite, true)
+    assert.equal(st1.librarySkills.find((s) => s.slug === 'api-craft')?.favorite, false)
+
+    // Toggle api-craft via HTTP endpoint
+    const routes = new Map()
+    const webServer = {
+      register(entry) {
+        routes.set(entry.path, entry.handler)
+        return () => routes.delete(entry.path)
+      },
+    }
+    const dispose = registerHttpRoutes(webServer, svc)
+    server = http.createServer((req, res) => {
+      const pathOnly = (req.url || '').split('?')[0]
+      const h = routes.get(pathOnly)
+      if (!h) { res.writeHead(404); res.end(); return }
+      h(req, res)
+    })
+    await new Promise((r) => server.listen(0, '127.0.0.1', r))
+    const base = `http://127.0.0.1:${server.address().port}`
+
+    const favRes = await (await fetch(`${base}/plugins/skills-hub/skills/favorite`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: 'api-craft', favorite: true }),
+    })).json()
+    assert.equal(favRes.ok, true)
+    assert.equal(favRes.favorite, true)
+    assert.deepEqual(favRes.favoriteSkills, ['design-hillclimb', 'api-craft'])
+
+    // Export & import bundle preserves favorites
+    const { bundle } = svc.exportBundle()
+    assert.deepEqual(bundle.favoriteSkills, ['design-hillclimb', 'api-craft'])
+    const svc2 = new SkillsHubService({ hubDir: hub2 })
+    svc2.importBundle(bundle, { overwrite: true })
+    assert.deepEqual(svc2.getState({}).favoriteSkills, ['design-hillclimb', 'api-craft'])
+
+    // Deleting a favorited skill removes it from favoriteSkills
+    svc.deleteSkill('api-craft')
+    assert.deepEqual(svc.getState({}).favoriteSkills, ['design-hillclimb'])
+
+    // Client & standalone UI contracts include Favorites
+    const clientJs = readFileSync(join(PKG_DIR, 'client.js'), 'utf8')
+    assert.match(clientJs, /skills\/favorite/)
+    assert.match(clientJs, /viewFavorites/)
+    const vsHtml = renderStandaloneHtml({ initialCwd: '', initialLang: 'ar', mode: 'vscode', cspNonce: 'favtest1234' })
+    const scriptMatch = /<script nonce="favtest1234">([\s\S]*?)<\/script>/.exec(vsHtml)
+    assert.ok(scriptMatch)
+    assert.doesNotThrow(() => new vm.Script(scriptMatch[1], { filename: 'standalone-fav.js' }))
+    assert.match(scriptMatch[1], /setFavorite/)
+
+    dispose()
+  } finally {
+    await new Promise((r) => (server ? server.close(r) : r()))
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+

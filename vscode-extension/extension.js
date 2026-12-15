@@ -133,6 +133,9 @@ async function openManager(folderUri) {
           data = service.importFromLocal(payload)
           void refreshStatusBar()
           break
+        case 'setFavorite':
+          data = service.setFavorite(payload)
+          break
         case 'deleteSkill':
           data = service.deleteSkill(payload.slug)
           void refreshStatusBar()

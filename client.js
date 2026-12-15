@@ -35,9 +35,16 @@ window.__ModuleLoader__.load({
       'project.clearAll': 'مسح الكل',
       'project.noSkills': 'لا توجد مهارات مطابقة، جرّب كلمة بحث أخرى أو أضف مهارة جديدة',
       'project.unmanagedNote': 'مهارات يدوية محفوظة في المشروع:',
+      'project.viewFavorites': 'المفضلة',
       'project.viewPresets': 'قوالب جاهزة',
       'project.viewActive': 'مفعّل للمشروع',
       'project.viewRecommended': 'مقترح للمشروع',
+      'project.favoritesEmptyTitle': 'لا توجد مهارات مفضلة بعد',
+      'project.favoritesEmptyHint': 'اضغط على أيقونة النجمة في أي مهارة لتثبيتها هنا والوصول إليها بسرعة.',
+      'project.enableFavorites': 'تفعيل كل المفضلة',
+      'skill.favoriteAdd': 'إضافة للمفضلة',
+      'skill.favoriteRemove': 'إزالة من المفضلة',
+      'library.favoritesOnly': 'المفضلة فقط',
       'project.presetsMarketingTitle': 'التسويق والهوية (Marketing & Brand)',
       'project.presetsDevTitle': 'التطوير والأمان (Engineering & Security)',
       'project.budgetEmpty': 'لم يتم اختيار مهارات',
@@ -157,9 +164,16 @@ window.__ModuleLoader__.load({
       'project.clearAll': 'Clear all',
       'project.noSkills': 'No matching skills found. Try another keyword or add a custom skill',
       'project.unmanagedNote': 'Manual repo skills preserved:',
+      'project.viewFavorites': 'Favorites',
       'project.viewPresets': 'Starter Packs',
       'project.viewActive': 'Active',
       'project.viewRecommended': 'Recommended',
+      'project.favoritesEmptyTitle': 'No favorite skills yet',
+      'project.favoritesEmptyHint': 'Click the star icon on any skill card to pin it here for quick picking.',
+      'project.enableFavorites': 'Enable all favorites',
+      'skill.favoriteAdd': 'Add to favorites',
+      'skill.favoriteRemove': 'Remove from favorites',
+      'library.favoritesOnly': 'Favorites only',
       'project.presetsMarketingTitle': 'Marketing & Brand',
       'project.presetsDevTitle': 'Engineering & Security',
       'project.budgetEmpty': 'No skills selected',
@@ -498,6 +512,9 @@ window.__ModuleLoader__.load({
         ['circle', { cx: 8, cy: 6, r: 2 }],
         ['circle', { cx: 15, cy: 12, r: 2 }],
         ['circle', { cx: 10, cy: 18, r: 2 }],
+      ],
+      star: [
+        ['path', { d: 'M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z' }],
       ],
       chevron: [
         ['path', { d: 'm9 6 6 6-6 6' }],
@@ -1300,11 +1317,28 @@ window.__ModuleLoader__.load({
   border-radius: 2px;
   background: var(--dsw-alias-state-business-primary);
 }
-.skhub-skill-edit-btn {
+.skhub-skill-edit-btn,
+.skhub-star-btn {
   width: 24px;
   height: 24px;
   border-color: transparent;
-  transition: opacity 120ms ease, background-color 120ms ease;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+.skhub-star-btn {
+  opacity: 0.48;
+}
+.skhub-star-btn:hover {
+  opacity: 1;
+  color: var(--dsw-alias-state-warn-primary);
+}
+.skhub-star-btn.is-fav,
+.skhub-star-icon.is-fav {
+  opacity: 1;
+  color: var(--dsw-alias-state-warn-primary);
+}
+.skhub-star-btn.is-fav path,
+.skhub-star-icon.is-fav path {
+  fill: currentColor;
 }
 .skhub-check-box {
   width: 16px;
@@ -1794,6 +1828,7 @@ window.__ModuleLoader__.load({
       // Library tab state
       const [libSearch, setLibSearch] = useState('');
       const [libGroup, setLibGroup] = useState('all');
+      const [libFavOnly, setLibFavOnly] = useState(false);
       const [libPageLimit, setLibPageLimit] = useState(40);
       const [viewingSlug, setViewingSlug] = useState('');
       const [viewingRaw, setViewingRaw] = useState('');
@@ -1829,7 +1864,8 @@ window.__ModuleLoader__.load({
             setSyncTargets(Array.isArray(res.project.syncTargets) && res.project.syncTargets.length > 0 ? res.project.syncTargets : ['agents']);
             setRulesFiles(Array.isArray(res.project.rulesFiles) ? res.project.rulesFiles : []);
             if (!(opts.preserveView ?? (cwdOverride === undefined))) {
-              setActiveView(enabled.length > 0 ? 'active' : 'presets');
+              const favCount = Array.isArray(res.favoriteSkills) ? res.favoriteSkills.length : 0;
+              setActiveView(enabled.length > 0 ? 'active' : favCount > 0 ? 'favorites' : 'presets');
               setMktSubtopic('all');
               setSkillPageLimit(40);
             }
@@ -1847,6 +1883,25 @@ window.__ModuleLoader__.load({
 
       const toggleSkill = (slug) => {
         setSelectedSkills((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]));
+      };
+
+      const handleToggleFavorite = async (slug, currentFav) => {
+        try {
+          const res = await apiPost('/plugins/skills-hub/skills/favorite', { slug, favorite: !currentFav });
+          const nextFavs = Array.isArray(res.favoriteSkills) ? res.favoriteSkills : [];
+          const nextSet = new Set(nextFavs);
+          setData((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              favoriteSkills: nextFavs,
+              librarySkills: (prev.librarySkills || []).map((s) => ({ ...s, favorite: nextSet.has(s.slug) })),
+            };
+          });
+          hubStore.notify();
+        } catch (err) {
+          setBanner({ kind: 'err', text: t('common.errorPrefix') + String(err.message || err) });
+        }
       };
 
       const toggleSyncTarget = (key) => {
@@ -2186,6 +2241,8 @@ window.__ModuleLoader__.load({
 
       const labelOf = (item) => (lang === 'en' && item.titleEn ? item.titleEn : item.title);
       const groupTitle = (g) => GROUP_LABELS[lang]?.[g] || g;
+      const favoriteSkills = data?.favoriteSkills || [];
+      const favoriteSet = new Set(favoriteSkills);
       const skillsBySlug = new Map(librarySkills.map((s) => [s.slug, s]));
       const selectedSet = new Set(selectedSkills);
 
@@ -2275,6 +2332,17 @@ window.__ModuleLoader__.load({
               extraBadgeText
                 ? h('span', { className: 'skhub-badge' }, extraBadgeText)
                 : null,
+              h('button', {
+                type: 'button',
+                className: `skhub-icon-btn skhub-star-btn${(favoriteSet.has(sk.slug) || sk.favorite) ? ' is-fav' : ''}`,
+                title: (favoriteSet.has(sk.slug) || sk.favorite) ? t('skill.favoriteRemove') : t('skill.favoriteAdd'),
+                'aria-label': (favoriteSet.has(sk.slug) || sk.favorite) ? t('skill.favoriteRemove') : t('skill.favoriteAdd'),
+                'aria-pressed': (favoriteSet.has(sk.slug) || sk.favorite) ? 'true' : 'false',
+                onClick: (e) => {
+                  e.stopPropagation();
+                  void handleToggleFavorite(sk.slug, favoriteSet.has(sk.slug) || Boolean(sk.favorite));
+                },
+              }, icon('star', 13)),
               h('button', {
                 type: 'button',
                 className: 'skhub-icon-btn skhub-skill-edit-btn',
@@ -2393,6 +2461,61 @@ window.__ModuleLoader__.load({
                     onClick: () => setSkillPageLimit((n) => n + 40),
                   }, t('project.showMore', { count: remaining }))
                 : null,
+            ];
+          }
+
+          if (activeView === 'favorites') {
+            const favItems = librarySkills.filter((s) => favoriteSet.has(s.slug) || s.favorite);
+            const allFavsSelected = favItems.length > 0 && favItems.every((s) => selectedSet.has(s.slug));
+            const anyFavSelected = favItems.some((s) => selectedSet.has(s.slug));
+            return [
+              h(
+                'div',
+                { key: 'fh', className: 'skhub-between' },
+                h(
+                  'span',
+                  { className: 'skhub-section-title' },
+                  icon('star', 15, 'skhub-star-icon is-fav'),
+                  t('project.viewFavorites'),
+                  ' ',
+                  h('span', { className: 'skhub-tab-count skhub-num' }, `(${favItems.length})`),
+                ),
+                favItems.length > 0
+                  ? h(
+                      'div',
+                      { className: 'skhub-row', style: { gap: '4px' } },
+                      !allFavsSelected
+                        ? h('button', {
+                            type: 'button',
+                            className: 'skhub-btn skhub-btn-sm',
+                            onClick: () => {
+                              const add = favItems.map((x) => x.slug);
+                              setSelectedSkills((prev) => Array.from(new Set([...prev, ...add])));
+                            },
+                          }, icon('check', 13), t('project.enableFavorites'))
+                        : null,
+                      anyFavSelected
+                        ? h('button', {
+                            type: 'button',
+                            className: 'skhub-btn skhub-btn-ghost',
+                            onClick: () => {
+                              const rem = new Set(favItems.map((x) => x.slug));
+                              setSelectedSkills((prev) => prev.filter((s) => !rem.has(s)));
+                            },
+                          }, t('project.clearGroup'))
+                        : null,
+                    )
+                  : null,
+              ),
+              favItems.length === 0
+                ? h(
+                    'div',
+                    { key: 'fempty', className: 'skhub-empty-box' },
+                    h('div', { style: { fontWeight: 600, fontSize: '13px' } }, t('project.favoritesEmptyTitle')),
+                    h('div', { className: 'skhub-muted', style: { maxWidth: '420px' } }, t('project.favoritesEmptyHint')),
+                    h('button', { type: 'button', className: 'skhub-btn skhub-btn-primary skhub-btn-sm', onClick: () => switchView('presets') }, t('project.browsePresets')),
+                  )
+                : h('div', { key: 'fgrid', className: 'skhub-skill-grid' }, ...favItems.map((sk) => renderSkillCard(sk, groupTitle(sk.group)))),
             ];
           }
 
@@ -2757,6 +2880,21 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'skhub-nav-group' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: `skhub-nav-item${q === '' && activeView === 'favorites' ? ' is-active' : ''}`,
+                    onClick: () => {
+                      setSearchQ('');
+                      switchView('favorites');
+                    },
+                  },
+                  h('span', { className: 'skhub-row', style: { gap: '6px', flexWrap: 'nowrap' } }, icon('star', 13, favoriteSkills.length > 0 ? 'skhub-star-icon is-fav' : 'skhub-star-icon'), h('span', null, t('project.viewFavorites'))),
+                  favoriteSkills.length > 0
+                    ? h('span', { className: 'skhub-nav-badge skhub-num' }, String(favoriteSkills.length))
+                    : h('span', { className: 'skhub-tab-count skhub-num' }, '0'),
+                ),
                 h(
                   'button',
                   {
@@ -3328,6 +3466,7 @@ window.__ModuleLoader__.load({
 
         const lq = libSearch.trim().toLowerCase();
         const items = librarySkills.filter((s) => {
+          if (libFavOnly && !favoriteSet.has(s.slug) && !s.favorite) return false;
           if (libGroup !== 'all' && s.group !== libGroup) return false;
           if (lq === '') return true;
           return (
@@ -3399,6 +3538,21 @@ window.__ModuleLoader__.load({
                   h('option', { key: grp, value: grp }, `${groupTitle(grp)} (${groupCounts.get(grp) || 0})`),
                 ),
               ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: `skhub-filter-pill${libFavOnly ? ' is-active' : ''}`,
+                  style: { flexShrink: 0 },
+                  onClick: () => {
+                    setLibFavOnly((v) => !v);
+                    setLibPageLimit(40);
+                  },
+                },
+                icon('star', 12, 'skhub-star-icon is-fav'),
+                t('library.favoritesOnly'),
+                h('span', { className: 'skhub-tab-count skhub-num' }, String(favoriteSkills.length)),
+              ),
             ),
             items.length === 0
               ? h('div', { className: 'skhub-muted' }, t('project.noSkills'))
@@ -3423,6 +3577,14 @@ window.__ModuleLoader__.load({
                     h(
                       'div',
                       { className: 'skhub-row', style: { flexShrink: 0 } },
+                      h('button', {
+                        type: 'button',
+                        className: `skhub-icon-btn skhub-star-btn${(favoriteSet.has(s.slug) || s.favorite) ? ' is-fav' : ''}`,
+                        title: (favoriteSet.has(s.slug) || s.favorite) ? t('skill.favoriteRemove') : t('skill.favoriteAdd'),
+                        'aria-label': (favoriteSet.has(s.slug) || s.favorite) ? t('skill.favoriteRemove') : t('skill.favoriteAdd'),
+                        'aria-pressed': (favoriteSet.has(s.slug) || s.favorite) ? 'true' : 'false',
+                        onClick: () => void handleToggleFavorite(s.slug, favoriteSet.has(s.slug) || Boolean(s.favorite)),
+                      }, icon('star', 13)),
                       h('button', { type: 'button', className: 'skhub-btn skhub-btn-sm', onClick: () => void openSkillEditor(s.slug) }, t('library.viewEdit')),
                       h('button', {
                         type: 'button',
