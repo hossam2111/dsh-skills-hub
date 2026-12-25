@@ -1256,3 +1256,79 @@ test('favoriteSkills persist, toggle via HTTP & service, transfer in bundles, an
   }
 })
 
+
+test('VS Code quick preset command reviews delta, cancels without writes and preserves custom prompt', async () => {
+  const { createRequire, default: Module } = await import('node:module')
+  const require = createRequire(import.meta.url)
+  const dir = makeTempDir()
+  const oldHub = process.env.SKILLS_HUB_DIR
+  const oldDsh = process.env.DSH_HOME
+  const oldLoad = Module._load
+  const hubDir = join(dir, 'hub')
+  const project = join(dir, 'project')
+  const commands = new Map()
+  let choice = true, confirm = false, detail = '', stale = false, reviewed = 0
+  let svc
+  const mock = {
+    workspace: { workspaceFolders: [{name:'project', uri:{fsPath:project,toString:()=>project}}], onDidChangeWorkspaceFolders:()=>({}) },
+    env: {language:'en'}, StatusBarAlignment:{Right:1},
+    commands:{registerCommand:(id,fn)=>{commands.set(id,fn);return {}}},
+    window: {
+      createStatusBarItem:()=>({show(){}}),
+      showQuickPick:async items=>choice?items.find(x=>x.preset.id==='test-preset'):undefined,
+      showWarningMessage:async (msg,options,button)=> {
+        if (!options?.modal) return
+        reviewed++; detail=options.detail
+        if(stale) svc.applyProject({projectRoot:project,enabledSkills:['old-skill'],customPrompt:'new during review',syncTargets:['agents','github'],rulesFiles:['AGENTS.md']})
+        return confirm?button:undefined
+      },
+      showInformationMessage(){}, showErrorMessage(msg){throw Error(msg)}
+    }
+  }
+  let ext
+  try {
+    process.env.SKILLS_HUB_DIR=hubDir; process.env.DSH_HOME=join(dir,'dsh')
+    mkdirSync(join(project,'.git'),{recursive:true})
+    mkdirSync(join(project,'.github','skills','manual'),{recursive:true})
+    writeFileSync(join(project,'.github','skills','manual','SKILL.md'),'manual content')
+    svc=new SkillsHubService({hubDir})
+    for(const slug of ['old-skill','new-skill']) svc.createSkill({slug,description:slug,body:'test'})
+    svc.savePreset({id:'test-preset',title:'Test preset',skills:['new-skill']})
+    svc.applyProject({projectRoot:project,enabledSkills:['old-skill'],customPrompt:'keep my prompt',syncTargets:['agents','github'],rulesFiles:['AGENTS.md']})
+    const configPath=join(hubDir,'config.json'), before=readFileSync(configPath,'utf8')
+    Module._load=function(id,...args){return id==='vscode'?mock:oldLoad.call(this,id,...args)}
+    ext=require('../vscode-extension/extension.js')
+    Module._load=oldLoad
+    ext.activate({subscriptions:[]})
+    choice=false
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(reviewed,0)
+    choice=true
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(reviewed,1)
+    assert.match(detail,/\.agents\/skills: Add \[new-skill\] · Remove \[old-skill\]/)
+    assert.match(detail,/\.github\/skills: Add \[new-skill\] · Remove \[old-skill\]/)
+    assert.equal(readFileSync(configPath,'utf8'),before)
+    assert.ok(existsSync(join(project,'.agents','skills','old-skill','SKILL.md')))
+    assert.ok(!existsSync(join(project,'.agents','skills','new-skill')))
+    confirm=true;stale=true
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'new during review')
+    assert.ok(!existsSync(join(project,'.agents','skills','new-skill')))
+    stale=false
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'new during review')
+    assert.ok(existsSync(join(project,'.github','skills','new-skill','SKILL.md')))
+    assert.ok(!existsSync(join(project,'.agents','skills','old-skill')))
+    assert.equal(readFileSync(join(project,'.github','skills','manual','SKILL.md'),'utf8'),'manual content')
+    svc.applyProject({projectRoot:project,enabledSkills:['new-skill']})
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'new during review')
+    svc.applyProject({projectRoot:project,enabledSkills:['new-skill'],customPrompt:''})
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'')
+  } finally {
+    ext?.deactivate(); Module._load=oldLoad
+    if(oldHub===undefined) delete process.env.SKILLS_HUB_DIR; else process.env.SKILLS_HUB_DIR=oldHub
+    if(oldDsh===undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME=oldDsh
+    rmSync(dir,{recursive:true,force:true})
+  }
+})
