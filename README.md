@@ -6,6 +6,15 @@
 
 ---
 
+## تحديث 1.4.0 — مساحة عمل آمنة ومنظمة
+
+- 9 تصنيفات وظيفية للمكتبة مع تصنيفات فرعية، دون تغيير اسم المهارة أو التصنيف المسجل بواسطة المستخدم.
+- البحث متعدد الكلمات في الاسم والوصف والمصدر والترخيص؛ تصفية المكتبة حسب المصدر والترخيص، وإظهار بيانات المصدر والإصدار المسجل.
+- دليل مصادر مفتوحة للاكتشاف والاستيراد الانتقائي، بدون تحميل أو تشغيل تلقائي.
+- يبدأ المشروع الجديد على التوصيات عندما تكون متاحة، وتظل تعليمات المشروع المخصصة محفوظة عند اختيار قالب.
+- معاينة ما سيضاف أو يحذف أو يزامن لكل محرر قبل Apply. عند تعارض اسم مهارة مع ملفات غير مدارة، يتوقف التطبيق قبل أي تغيير وتظل الملفات المحلية كما هي.
+- استيراد Git يسجل معرّف commit ومسار المهارة. البيانات الوصفية والتراخيص المعروضة ليست شهادة مراجعة أمنية.
+
 ## التحميل المباشر (GitHub Releases)
 
 حمّل النسخة الجاهزة فورًا من [صفحة الإصدارات (Releases)](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
@@ -73,6 +82,14 @@ cd dsh-skills-hub
 # English Documentation
 
 Cross-IDE AI Skills & Starter Prompt hub for **ZadLoop**, **VS Code / Cursor / Windsurf / Antigravity IDE**, **Claude Code**, and **Standalone CLI / Local Browser UI**. Licensed under **MIT**.
+
+## 1.4.0 — safer, organized workspace
+
+- Nine functional categories and subcategories without changing saved skill slugs or user-defined groups.
+- Multi-term search, source/license filters, visible provenance and a curated source directory for selective importing.
+- Recommendation-first onboarding, retained custom prompts when a starter pack is selected, and per-editor review of planned changes.
+- Sync stops before any project mutations if a requested skill path already exists outside Skills Hub's managed manifest.
+- New Git imports pin their source revision and record the commit/path. Source and license metadata are not a security audit.
 
 ## Direct Downloads (GitHub Releases)
 

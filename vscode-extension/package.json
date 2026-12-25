@@ -2,7 +2,7 @@
   "name": "skills-hub",
   "displayName": "Skills Hub",
   "publisher": "hossam-local",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "description": "Manage per-project AI Skills, Starter Prompts, and multi-IDE sync (.agents, .claude, .github, .cursor, AGENTS.md) directly inside VS Code.",
   "engines": {
     "vscode": "^1.85.0"
