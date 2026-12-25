@@ -20,6 +20,7 @@ import {
   syncProjectSkills,
 } from '../lib/project-sync.js'
 import { SkillsHubService } from '../lib/service.js'
+import { getCuratedDiscovery, validateDiscoveryCatalog } from '../lib/curated-sources.js'
 import { renderStandaloneHtml } from '../lib/standalone-ui.js'
 import { createDefaultConfig } from '../lib/store.js'
 import { createStandaloneServer } from '../bin/skills-hub.mjs'
@@ -224,6 +225,83 @@ test('syncProjectSkills manages hub skills safely, preserves manual skills, and 
   }
 })
 
+test('sync preflight keeps unmanaged same-slug skill and makes no partial changes across targets', () => {
+  const dir = makeTempDir()
+  try {
+    const project = join(dir, 'project')
+    const manual = join(project, '.github', 'skills', 'same-name')
+    mkdirSync(manual, { recursive: true })
+    writeFileSync(join(manual, 'SKILL.md'), 'manual project skill')
+    writeFileSync(join(manual, 'reference.md'), 'manual reference')
+    const lib = new SkillLibrary(join(dir, 'hub'))
+    lib.saveSkill({ slug: 'same-name', description: 'Library copy', body: 'Different body' })
+    lib.saveSkill({ slug: 'existing-managed', description: 'Managed skill', body: 'Keep on failed apply' })
+    syncProjectSkills(project, ['existing-managed'], lib.libDir, { syncTargets: ['agents'], gitExclude: false })
+
+    assert.throws(() => syncProjectSkills(project, ['same-name'], lib.libDir, {
+      syncTargets: ['agents', 'github'], gitExclude: false,
+    }), /Skill sync conflict.*same-name/)
+    assert.equal(readFileSync(join(manual, 'SKILL.md'), 'utf8'), 'manual project skill')
+    assert.equal(readFileSync(join(manual, 'reference.md'), 'utf8'), 'manual reference')
+    assert.ok(existsSync(join(project, '.agents', 'skills', 'existing-managed', 'SKILL.md')))
+    assert.ok(!existsSync(join(project, '.agents', 'skills', 'same-name')))
+    assert.deepEqual(readProjectSkillState(project).targets.github.unmanagedSkills, ['same-name'])
+
+    syncProjectSkills(project, [], lib.libDir, { syncTargets: ['agents', 'github'], gitExclude: false })
+    assert.ok(existsSync(join(manual, 'SKILL.md')))
+    assert.ok(existsSync(join(manual, 'reference.md')))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('catalog exposes curated taxonomy without changing stored user groups and preserves provenance', () => {
+  const dir = makeTempDir()
+  try {
+    const hub = new SkillsHubService({ hubDir: join(dir, 'hub') })
+    hub.createSkill({ slug: 'context-engineering', description: 'Context management', body: 'Example.', group: 'ui-design' })
+    hub.createSkill({ slug: 'pdf', description: 'Document tasks', body: 'Example.', group: 'workflow' })
+    hub.createSkill({ slug: 'custom-task', description: 'My own task', body: 'Example.', group: 'my-team' })
+    const state = hub.getState()
+    const bySlug = new Map(state.librarySkills.map((s) => [s.slug, s]))
+    assert.equal(bySlug.get('context-engineering').group, 'ui-design')
+    assert.equal(bySlug.get('context-engineering').catalogGroup, 'agent-workflow')
+    assert.equal(bySlug.get('pdf').catalogGroup, 'productivity')
+    assert.equal(bySlug.get('custom-task').catalogSubcategory, 'my-team')
+    assert.ok(state.catalog.sources.some((s) => s.repo === 'anthropics/skills'))
+    assert.ok(state.catalog.categories.business)
+    hub.createSkill({ slug: 'context-engineering', description: 'My own category', body: 'Example.', group: 'my-team', overwrite: true })
+    const reclassified = hub.getState().librarySkills.find((s) => s.slug === 'context-engineering')
+    assert.equal(reclassified.group, 'my-team')
+    assert.equal(reclassified.catalogGroup, 'custom')
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('Muse discovery data is shared but never installs or promotes sources', () => {
+  const dir = makeTempDir()
+  try {
+    const hub = new SkillsHubService({ hubDir: join(dir, 'hub') })
+    const data = hub.getState()
+    const curated = data.catalog.curated
+    assert.equal(curated.sources.length, 10)
+    assert.equal(curated.presets.length, 5)
+    assert.equal(curated.sources.filter(x => x.status === 'candidate').length, 9)
+    assert.equal(curated.sources.filter(x => x.status === 'reference').length, 1)
+    assert.ok(curated.sources.every(x => x.canActivate === false && x.reviewGates.length === 6 && x.reviewGates.every(g => !g.done)))
+    assert.ok(curated.presets.every(p => !data.presets.some(s => s.id === p.id)))
+    assert.equal(data.librarySkills.length, 0)
+    assert.deepEqual(validateDiscoveryCatalog(curated), [])
+  } finally { rmSync(dir,{recursive:true,force:true}) }
+})
+test('Muse catalog rejects approved status, fake SHA, external schemes, repo mismatch and unknown plans', () => {
+  const c = getCuratedDiscovery()
+  c.sources[0].status = 'approved'
+  c.sources[0].pinnedCommit = 'a'.repeat(40)
+  c.sources[1].url = 'javascript:alert(1)'
+  c.sources[2].url = 'https://github.com/other/repo'
+  c.presets[0].sourceIds.push('missing')
+  assert.equal(validateDiscoveryCatalog(c).length, 4)
+})
 test('findProjectRoot climbs to .git ancestor and normalizeProjectKey normalizes Windows drive case', () => {
   const dir = makeTempDir()
   try {
@@ -243,7 +321,8 @@ test('applyPreStepInjection injects before human prompt, deduplicates by digest,
   try {
     const hubDir = join(dir, 'hub')
     const projDir = join(dir, 'proj')
-    mkdirSync(projDir, { recursive: true })
+    // Explicit fixture root: the test runner may itself live inside a parent Git workspace.
+    mkdirSync(join(projDir, '.git'), { recursive: true })
     const svc = new SkillsHubService({ hubDir })
     svc.createSkill({ slug: 'ui-clean', description: 'Clean UI rules', body: 'Use clean spacing.' })
     svc.applyProject({
@@ -339,7 +418,8 @@ test('HTTP routes handle state, skill CRUD, project apply, prompts, presets, and
   try {
     const hubDir = join(dir, 'hub')
     const projDir = join(dir, 'proj')
-    mkdirSync(projDir, { recursive: true })
+    // Explicit fixture root: the test runner may itself live inside a parent Git workspace.
+    mkdirSync(join(projDir, '.git'), { recursive: true })
     const svc = new SkillsHubService({ hubDir })
     const webServer = {
       register(route) {
@@ -848,6 +928,8 @@ test('buildShareKit packages ZadLoop plugins, VSIX, sanitized starter bundle, an
     assert.equal(res.skillsCount, 1)
 
     const vsixEntries = readZipEntryNames(join(vsixDir, 'skills-hub-latest.vsix'))
+    assert.ok(vsixEntries.includes('extension/lib/catalog.js'), 'VSIX must include shared catalog metadata')
+    assert.ok(vsixEntries.includes('extension/lib/curated-sources.js'), 'VSIX must include Muse discovery metadata')
     assert.ok(vsixEntries.includes('extension/lib/recommender.js'), 'VSIX must include extension/lib/recommender.js')
     assert.ok(vsixEntries.includes('extension/lib/standalone-ui.js'), 'VSIX must include extension/lib/standalone-ui.js')
 
@@ -915,6 +997,8 @@ test('syncProjectSkills mirrors in place safely under concurrent watcher reads w
     mkdirSync(join(preExistingSkillDir, 'references'), { recursive: true })
     writeFileSync(join(preExistingSkillDir, 'SKILL.md'), '---\nname: watched-skill\ndescription: Old\n---\nOld body')
     writeFileSync(join(preExistingSkillDir, 'references', 'stale.md'), 'remove me')
+    // This fixture represents an earlier hub-managed copy, not an unmanaged skill.
+    writeFileSync(join(skillsRoot, '.skills-hub-managed.json'), JSON.stringify({ managed: ['watched-skill'] }))
 
     const lib = new SkillLibrary(hubDir)
     lib.saveSkill({
@@ -1043,11 +1127,18 @@ test('SkillLibrary and bundle portability preserve license metadata without poll
     svc1.library.importFromDirectory(srcRepo, {
       group: 'marketing',
       license: 'MIT',
+      sourceType: 'git',
+      sourceUrl: 'https://github.com/example/skills',
+      sourceCommit: 'a'.repeat(40),
+      sourceRepoRoot: srcRepo,
       note: '',
     })
     const listed1 = svc1.library.listSkills().find((s) => s.slug === 'licensed-skill')
     assert.equal(listed1.license, 'MIT')
     assert.equal(listed1.note, '')
+    assert.equal(listed1.sourceCommit, 'a'.repeat(40))
+    assert.equal(listed1.sourcePath, 'skills/licensed-skill')
+    assert.equal(listed1.sourceLabel, 'example/skills')
 
     const { bundle } = svc1.exportBundle()
     const svc2 = new SkillsHubService({ hubDir: hub2 })
@@ -1055,7 +1146,41 @@ test('SkillLibrary and bundle portability preserve license metadata without poll
     const listed2 = svc2.library.listSkills().find((s) => s.slug === 'licensed-skill')
     assert.equal(listed2.license, 'MIT')
     assert.equal(listed2.note, '')
+    assert.equal(listed2.source, 'git')
+    assert.equal(listed2.sourceCommit, 'a'.repeat(40))
+    assert.equal(listed2.sourcePath, 'skills/licensed-skill')
+    assert.equal(listed2.sourceLabel, 'example/skills')
   } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('GitHub API import uses a single immutable revision and rejects truncated trees', async () => {
+  const dir = makeTempDir()
+  const oldFetch = globalThis.fetch
+  const commit = 'b'.repeat(40)
+  const calls = []
+  let truncated = false
+  try {
+    globalThis.fetch = async (url) => {
+      url = String(url); calls.push(url)
+      if (url.includes('/commits/main')) return Response.json({ sha: commit })
+      if (url.includes('/git/trees/' + commit)) return Response.json({ truncated, tree: [{ type: 'blob', path: 'skills/demo/SKILL.md' }, { type: 'blob', path: 'skills/demo/reference.md' }] })
+      if (url.includes('/' + commit + '/skills/demo/SKILL.md')) return new Response('---\nname: demo\ndescription: Example skill\n---\nExample')
+      if (url.includes('/' + commit + '/skills/demo/reference.md')) return new Response('reference')
+      throw new Error('Unexpected fetch: ' + url)
+    }
+    const lib = new SkillLibrary(join(dir, 'hub'))
+    const parsed = parseGitUrl('https://github.com/example/skills/tree/main/skills/demo')
+    const clone = join(dir, 'clone')
+    assert.equal(await lib.importFromGitHubApi(parsed, {}, clone), commit)
+    assert.equal(readFileSync(join(clone, 'skills/demo/reference.md'), 'utf8'), 'reference')
+    assert.equal(calls.filter((u) => u.includes('raw.githubusercontent.com')).length, 2)
+    assert.ok(calls.filter((u) => u.includes('raw.githubusercontent.com')).every((u) => u.includes('/'+commit+'/')))
+    truncated = true
+    await assert.rejects(() => lib.importFromGitHubApi(parsed, {}, join(dir,'second')), /truncated/)
+  } finally {
+    globalThis.fetch = oldFetch
     rmSync(dir, { recursive: true, force: true })
   }
 })
@@ -1131,3 +1256,79 @@ test('favoriteSkills persist, toggle via HTTP & service, transfer in bundles, an
   }
 })
 
+
+test('VS Code quick preset command reviews delta, cancels without writes and preserves custom prompt', async () => {
+  const { createRequire, default: Module } = await import('node:module')
+  const require = createRequire(import.meta.url)
+  const dir = makeTempDir()
+  const oldHub = process.env.SKILLS_HUB_DIR
+  const oldDsh = process.env.DSH_HOME
+  const oldLoad = Module._load
+  const hubDir = join(dir, 'hub')
+  const project = join(dir, 'project')
+  const commands = new Map()
+  let choice = true, confirm = false, detail = '', stale = false, reviewed = 0
+  let svc
+  const mock = {
+    workspace: { workspaceFolders: [{name:'project', uri:{fsPath:project,toString:()=>project}}], onDidChangeWorkspaceFolders:()=>({}) },
+    env: {language:'en'}, StatusBarAlignment:{Right:1},
+    commands:{registerCommand:(id,fn)=>{commands.set(id,fn);return {}}},
+    window: {
+      createStatusBarItem:()=>({show(){}}),
+      showQuickPick:async items=>choice?items.find(x=>x.preset.id==='test-preset'):undefined,
+      showWarningMessage:async (msg,options,button)=> {
+        if (!options?.modal) return
+        reviewed++; detail=options.detail
+        if(stale) svc.applyProject({projectRoot:project,enabledSkills:['old-skill'],customPrompt:'new during review',syncTargets:['agents','github'],rulesFiles:['AGENTS.md']})
+        return confirm?button:undefined
+      },
+      showInformationMessage(){}, showErrorMessage(msg){throw Error(msg)}
+    }
+  }
+  let ext
+  try {
+    process.env.SKILLS_HUB_DIR=hubDir; process.env.DSH_HOME=join(dir,'dsh')
+    mkdirSync(join(project,'.git'),{recursive:true})
+    mkdirSync(join(project,'.github','skills','manual'),{recursive:true})
+    writeFileSync(join(project,'.github','skills','manual','SKILL.md'),'manual content')
+    svc=new SkillsHubService({hubDir})
+    for(const slug of ['old-skill','new-skill']) svc.createSkill({slug,description:slug,body:'test'})
+    svc.savePreset({id:'test-preset',title:'Test preset',skills:['new-skill']})
+    svc.applyProject({projectRoot:project,enabledSkills:['old-skill'],customPrompt:'keep my prompt',syncTargets:['agents','github'],rulesFiles:['AGENTS.md']})
+    const configPath=join(hubDir,'config.json'), before=readFileSync(configPath,'utf8')
+    Module._load=function(id,...args){return id==='vscode'?mock:oldLoad.call(this,id,...args)}
+    ext=require('../vscode-extension/extension.js')
+    Module._load=oldLoad
+    ext.activate({subscriptions:[]})
+    choice=false
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(reviewed,0)
+    choice=true
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(reviewed,1)
+    assert.match(detail,/\.agents\/skills: Add \[new-skill\] · Remove \[old-skill\]/)
+    assert.match(detail,/\.github\/skills: Add \[new-skill\] · Remove \[old-skill\]/)
+    assert.equal(readFileSync(configPath,'utf8'),before)
+    assert.ok(existsSync(join(project,'.agents','skills','old-skill','SKILL.md')))
+    assert.ok(!existsSync(join(project,'.agents','skills','new-skill')))
+    confirm=true;stale=true
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'new during review')
+    assert.ok(!existsSync(join(project,'.agents','skills','new-skill')))
+    stale=false
+    await commands.get('skillsHub.quickPreset')()
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'new during review')
+    assert.ok(existsSync(join(project,'.github','skills','new-skill','SKILL.md')))
+    assert.ok(!existsSync(join(project,'.agents','skills','old-skill')))
+    assert.equal(readFileSync(join(project,'.github','skills','manual','SKILL.md'),'utf8'),'manual content')
+    svc.applyProject({projectRoot:project,enabledSkills:['new-skill']})
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'new during review')
+    svc.applyProject({projectRoot:project,enabledSkills:['new-skill'],customPrompt:''})
+    assert.equal(svc.getState({cwd:project}).project.customPrompt,'')
+  } finally {
+    ext?.deactivate(); Module._load=oldLoad
+    if(oldHub===undefined) delete process.env.SKILLS_HUB_DIR; else process.env.SKILLS_HUB_DIR=oldHub
+    if(oldDsh===undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME=oldDsh
+    rmSync(dir,{recursive:true,force:true})
+  }
+})
