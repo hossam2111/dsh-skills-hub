@@ -1332,3 +1332,23 @@ test('VS Code quick preset command reviews delta, cancels without writes and pre
     rmSync(dir,{recursive:true,force:true})
   }
 })
+
+test('product dashboard reports saved projects and the standalone demo compiles', () => {
+  const dir=makeTempDir()
+  try {
+    const project=join(dir,'project')
+    mkdirSync(project)
+    const service=new SkillsHubService({hubDir:join(dir,'hub')})
+    service.createSkill({slug:'skill-one',description:'Sample',body:'test'})
+    service.applyProject({projectRoot:project,enabledSkills:['skill-one'],syncTargets:['agents','github'],customPrompt:'sample rule'})
+    const state=service.getState({cwd:project})
+    assert.equal(state.savedProjects.length,1)
+    assert.equal(state.savedProjects[0].skillCount,1)
+    assert.deepEqual(state.savedProjects[0].syncTargets,['agents','github'])
+    const html=renderStandaloneHtml({mode:'demo',demoData:state})
+    assert.match(html,/id="panel-home"/)
+    assert.match(html,/id="panel-sync"/)
+    assert.match(html,/id="demo-notice"/)
+    assert.doesNotThrow(()=>new vm.Script(html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)[1]))
+  } finally {rmSync(dir,{recursive:true,force:true})}
+})

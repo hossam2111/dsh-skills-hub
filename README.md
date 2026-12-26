@@ -166,3 +166,12 @@ node bin/skills-hub.mjs import starter-skills-265.json
 ## License
 
 [MIT](LICENSE)
+
+### Skills Hub product workspace (1.4)
+The standalone browser and VS Code Webview use the same workspace: Overview, Discover, My Library, Projects, Sync, Prompts and Settings. Select a project folder, choose skills, switch to Sync to select IDE targets and review the per-target changes, then confirm. The Overview lists previously saved projects. Local custom prompts and draft selections are retained while navigating and refreshing the library.
+
+For an **interactive browser-only preview** using public starter metadata, run:
+```sh
+node scripts/build-browser-preview.mjs /path/to/starter-skills-265.json skills-hub-preview.html
+```
+Open the HTML file. The demo uses the actual interface, but simulates sync in memory; it does not write to projects or IDEs, install skills, or fetch third-party repositories. For actual local operations run `node bin/skills-hub.mjs ui --cwd /path/to/project` or install the tracked VSIX. Import the starter bundle into the local library only after reviewing its contents; imported skills are not automatically applied.
