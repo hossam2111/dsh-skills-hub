@@ -15,9 +15,15 @@
 - معاينة ما سيضاف أو يحذف أو يزامن لكل محرر قبل Apply. عند تعارض اسم مهارة مع ملفات غير مدارة، يتوقف التطبيق قبل أي تغيير وتظل الملفات المحلية كما هي.
 - استيراد Git يسجل معرّف commit ومسار المهارة. البيانات الوصفية والتراخيص المعروضة ليست شهادة مراجعة أمنية.
 
-## التحميل المباشر (GitHub Releases)
+## تجربة 1.4.0 (نسخة المراجعة)
 
-حمّل النسخة الجاهزة فورًا من [صفحة الإصدارات (Releases)](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
+**لتجربة الواجهة الجديدة في المحرر:** حمّل [إضافة VSIX 1.4.0 للمراجعة (83,821 بايت)](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) عبر زر Download raw file في GitHub، ثم ثبّتها من Extensions: Install from VSIX. [الكود المصدري المطابق](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088) متاح أيضًا للتجربة المحلية.
+
+هذه نسخة مراجعة في PR #2 وليست إصدارًا عامًا منشورًا. عند التحقق في 26 ديسمبر 2026 كان `releases/latest` يشير إلى **1.2.0**؛ الحزمة الشاملة أدناه ليست حزمة 1.4.0.
+
+## التحميل المباشر (الإصدار العام السابق — GitHub Releases)
+
+لتحميل الإصدار العام، استخدم [صفحة الإصدارات (Releases)](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
 
 | الحزمة / الملف | المحتوى | رابط التحميل المباشر |
 | --- | --- | --- |
@@ -72,6 +78,7 @@ cd dsh-skills-hub
 ```
 - **Windows:** `.\install.ps1` (ولاستيراد حزمة المهارات مباشرة: `.\install.ps1 -ImportBundle path\to\starter-skills-265.json`)
 - **macOS / Linux:** `chmod +x install.sh && ./install.sh`
+- **لتجربة 1.4.0 من المصدر بدل الإصدار العام:** بعد نسخ المستودع، نفّذ `git checkout 61f6c45d08f96da8ebc51364b64195d9fc2f8088`.
 - **واجهة ويب مستقلة بدون ZadLoop أو IDE:**
   ```bash
   node bin/skills-hub.mjs ui --cwd /path/to/project
@@ -91,9 +98,15 @@ Cross-IDE AI Skills & Starter Prompt hub for **ZadLoop**, **VS Code / Cursor / W
 - Sync stops before any project mutations if a requested skill path already exists outside Skills Hub's managed manifest.
 - New Git imports pin their source revision and record the commit/path. Source and license metadata are not a security audit.
 
-## Direct Downloads (GitHub Releases)
+## Try 1.4.0 (review build)
 
-Grab ready-to-use packages from [GitHub Releases](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
+**To test the new editor workspace:** download the [1.4.0 review VSIX (83,821 bytes)](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) using GitHub's Download raw file option, then use Extensions: Install from VSIX. The [matching source revision](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088) is also available for local testing.
+
+This is a PR #2 review build, not a published release. As checked December 26, 2026, `releases/latest` points to **1.2.0**; the all-in-one kit below is not a 1.4.0 kit.
+
+## Direct Downloads (previous public release — GitHub Releases)
+
+For the public release, use [GitHub Releases](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
 
 - **All-in-One Kit (`zadloop-skills-kit.zip` — Windows `Setup.bat` + ZadLoop `dsh-skills-hub` & [`dsh-agy-link`](https://github.com/hossam2111/dsh-agy-link) + `.vsix` + 265 Starter Skills):** [Download `zadloop-skills-kit.zip`](https://github.com/hossam2111/dsh-skills-hub/releases/latest/download/zadloop-skills-kit.zip)
 - **VS Code / Antigravity IDE / Cursor Extension (`.vsix`):** [Download `skills-hub-latest.vsix`](https://github.com/hossam2111/dsh-skills-hub/releases/latest/download/skills-hub-latest.vsix)
@@ -135,7 +148,7 @@ chmod +x install.sh
 
 ### 3. VS Code / Antigravity IDE / Cursor Extension Only
 
-Install directly from the release asset [`skills-hub-latest.vsix`](https://github.com/hossam2111/dsh-skills-hub/releases/latest/download/skills-hub-latest.vsix) or build from source:
+For the new 1.4.0 workspace, install the [review VSIX](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) or build from the [matching 1.4.0 source](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088). The public release asset is a different build. To build and install from a checkout of the review source:
 
 ```powershell
 node scripts/build-vsix.mjs
