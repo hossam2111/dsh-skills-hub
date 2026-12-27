@@ -146,6 +146,8 @@ export function buildVsix(outDir = join(ROOT_DIR, 'dist')) {
     'paths.js',
     'fs-safe.js',
     'frontmatter.js',
+    'catalog.js',
+    'curated-sources.js',
     'store.js',
     'library.js',
     'project-sync.js',

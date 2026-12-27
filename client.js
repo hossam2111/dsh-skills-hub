@@ -14,10 +14,10 @@ window.__ModuleLoader__.load({
       'modal.title': 'مركز المهارات',
       'modal.subtitle': 'مهارات المشروع وقوالب البداية والمزامنة',
       'modal.close': 'إغلاق',
-      'tab.project': 'المشروع',
-      'tab.add': 'إضافة مهارة',
+      'tab.project': 'مساحة العمل',
+      'tab.add': 'المصادر والاستيراد',
       'tab.prompts': 'القواعد',
-      'tab.library': 'المكتبة',
+      'tab.library': 'مكتبتي',
       'tab.portable': 'النقل والـ IDEs',
       'project.pathLabel': 'مجلد المشروع',
       'project.pathPlaceholder': 'مسار مجلد المشروع',
@@ -28,7 +28,33 @@ window.__ModuleLoader__.load({
       'project.presetNamePh': 'اسم القالب الجديد',
       'project.save': 'حفظ',
       'project.cancel': 'إلغاء',
-      'project.searchPh': 'ابحث في 265 مهارة بالاسم أو الوصف...',
+      'project.searchPh': 'ابحث بالاسم أو الوصف أو المصدر... ',
+      'catalog.sourceUnknown': 'مصدر غير موثق',
+      'catalog.licenseUnknown': 'ترخيص غير مسجل',
+      'catalog.sourceAll': 'كل المصادر',
+      'catalog.licenseAll': 'كل التراخيص',
+      'catalog.sourcesTitle': 'دليل المصادر',
+      'catalog.sourcesHint': 'اختر مصدراً للبحث أو أدخل رابط مهارة محددة. لا يتم التثبيت تلقائياً.',
+      'catalog.index': 'فهرس روابط',
+      'catalog.curated': 'مصادر ميوز المنتقاة',
+      'catalog.curatedHint': 'للاكتشاف فقط؛ الترخيص المعلن ليس ترخيصاً محققاً ولا توجد مهارة معتمدة هنا.',
+      'catalog.candidate': 'مرشحة • غير معتمدة',
+      'catalog.reference': 'مرجع / أداة',
+      'catalog.readSource': 'راجع المصدر',
+      'catalog.plans': 'خطط الاستكشاف (لا تُفعّل مهارات)',
+      'project.workspace': 'مساحة عمل المشروع',
+      'project.workspaceHint': 'اكتشف المهارات، خصص مشروعك، وراجع التغييرات قبل المزامنة.',
+      'project.metricLibrary': 'في المكتبة',
+      'project.metricActive': 'محددة',
+      'project.metricRecommended': 'مقترحة',
+      'project.review': 'مراجعة التغييرات',
+      'project.reviewAdd': 'إضافة',
+      'project.reviewRemove': 'إزالة',
+      'project.reviewKeep': 'مزامنة / إبقاء',
+      'project.reviewConflict': 'تعارض مع مهارة مخصصة',
+      'project.reviewNoChange': 'لا تغييرات في المهارات',
+      'project.reviewHint': 'تأكد من المسارات والتغييرات قبل التطبيق. المهارات المخصصة محمية.',
+      'project.loadBeforeApply': 'حمّل مسار المشروع أولاً لمراجعة التغييرات بأمان.',
       'project.allGroups': 'الكل',
       'project.selectAll': 'تحديد الكل',
       'project.clearGroup': 'مسح المحدد',
@@ -143,10 +169,10 @@ window.__ModuleLoader__.load({
       'modal.title': 'Skills Hub',
       'modal.subtitle': 'Project skills, starter rules & cross-IDE sync',
       'modal.close': 'Close',
-      'tab.project': 'Project',
-      'tab.add': 'Add Skill',
+      'tab.project': 'Workspace',
+      'tab.add': 'Sources & Import',
       'tab.prompts': 'Starter Prompts',
-      'tab.library': 'Library',
+      'tab.library': 'My Library',
       'tab.portable': 'Portable & IDEs',
       'project.pathLabel': 'Project folder',
       'project.pathPlaceholder': 'Enter or select a project folder path',
@@ -157,7 +183,33 @@ window.__ModuleLoader__.load({
       'project.presetNamePh': 'New preset title',
       'project.save': 'Save',
       'project.cancel': 'Cancel',
-      'project.searchPh': 'Search across all 265 skills by name or description...',
+      'project.searchPh': 'Search by name, description or source...',
+      'catalog.sourceUnknown': 'Unrecorded source',
+      'catalog.licenseUnknown': 'Unrecorded license',
+      'catalog.sourceAll': 'All sources',
+      'catalog.licenseAll': 'All licenses',
+      'catalog.sourcesTitle': 'Source directory',
+      'catalog.sourcesHint': 'Choose a source to browse or paste a specific skill URL. Nothing installs automatically.',
+      'catalog.index': 'Discovery index',
+      'catalog.curated': 'Muse curated sources',
+      'catalog.curatedHint': 'Discovery only; declared licenses are unverified and no source here is approved.',
+      'catalog.candidate': 'Candidate • not approved',
+      'catalog.reference': 'Reference / tool',
+      'catalog.readSource': 'Review source',
+      'catalog.plans': 'Discovery plans (not activation presets)',
+      'project.workspace': 'Project workspace',
+      'project.workspaceHint': 'Discover skills, configure your project, and review changes before syncing.',
+      'project.metricLibrary': 'In library',
+      'project.metricActive': 'Selected',
+      'project.metricRecommended': 'Recommended',
+      'project.review': 'Review changes',
+      'project.reviewAdd': 'Add',
+      'project.reviewRemove': 'Remove',
+      'project.reviewKeep': 'Sync / keep',
+      'project.reviewConflict': 'Conflict with custom skill',
+      'project.reviewNoChange': 'No skill changes',
+      'project.reviewHint': 'Review paths and changes before applying. Custom skills are protected.',
+      'project.loadBeforeApply': 'Load the project path first to review changes safely.',
       'project.allGroups': 'All',
       'project.selectAll': 'Select all',
       'project.clearGroup': 'Clear group',
@@ -317,21 +369,21 @@ window.__ModuleLoader__.load({
     const SIDEBAR_TRACKS = [
       {
         id: 'marketing-brand',
-        ar: 'التسويق والهوية',
-        en: 'Marketing & Brand',
-        groups: ['marketing', 'brand-identity'],
+        ar: 'الأعمال والتصميم',
+        en: 'Business & Design',
+        groups: ['business', 'design', 'marketing', 'brand-identity'],
       },
       {
         id: 'engineering',
-        ar: 'التطوير والهندسة',
-        en: 'Engineering',
-        groups: ['frontend', 'backend', 'database', 'architecture', 'devops', 'superpowers'],
+        ar: 'البناء والصيانة',
+        en: 'Build & Maintain',
+        groups: ['engineering', 'data', 'infrastructure', 'quality', 'security', 'frontend', 'backend', 'database', 'architecture', 'devops', 'superpowers'],
       },
       {
         id: 'design-quality',
-        ar: 'التصميم والجودة',
-        en: 'Design & Quality',
-        groups: ['ui-design', 'security', 'testing', 'workflow', 'reverse-engineering'],
+        ar: 'الوكلاء والإنتاجية',
+        en: 'Agents & Productivity',
+        groups: ['agent-workflow', 'productivity', 'ui-design', 'testing', 'workflow', 'reverse-engineering'],
       },
       {
         id: 'other',
@@ -1597,6 +1649,36 @@ window.__ModuleLoader__.load({
   max-height: 180px;
   overflow-y: auto;
 }
+@media (max-width: 640px) {
+  .skhub-library-controls { flex-wrap:wrap !important; }
+  .skhub-library-controls .skhub-search-wrap { flex:1 1 100% !important; min-width:0; }
+  .skhub-library-controls .skhub-select { min-width:0 !important; max-width:100%; flex:1 1 auto; }
+  .skhub-library-controls .skhub-filter-pill { max-width:100%; }
+  .skhub-list-row.skhub-library-entry { flex-direction:column; align-items:stretch; }
+  .skhub-list-row.skhub-library-entry > .skhub-row { justify-content:flex-end; }
+}
+.skhub-overview { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; padding:16px 18px; border:1px solid var(--dsw-alias-border-l2); border-radius:14px; background:var(--dsw-alias-bg-layer-1); }
+.skhub-overview-kicker { color:var(--dsw-alias-label-tertiary); font-size:11px; font-weight:700; letter-spacing:.04em; }
+.skhub-overview-title { margin:2px 0 4px; font-size:21px; font-weight:700; line-height:1.35; color:var(--dsw-alias-label-primary); }
+.skhub-overview-sub { font-size:12px; color:var(--dsw-alias-label-secondary); }
+.skhub-overview-metrics { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; }
+.skhub-metric { min-width:86px; padding:8px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:10px; background:var(--dsw-alias-bg-base); display:flex; flex-direction:column; gap:1px; }
+.skhub-metric strong { font-size:19px; line-height:1.3; font-variant-numeric:tabular-nums; }
+.skhub-metric span { font-size:11px; color:var(--dsw-alias-label-secondary); }
+.skhub-skill-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr)); gap:12px; }
+.skhub-skill-item { gap:8px; padding:14px; }
+.skhub-nav-item { min-height:35px; }
+.skhub-btn:disabled { opacity:.42; cursor:not-allowed; }
+.skhub-filter-rail .skhub-select { max-width:100%; }
+.skhub-source-directory a { color:var(--dsw-alias-label-primary); text-decoration:underline; }
+.skhub-skill-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px; }
+.skhub-skill-meta .skhub-muted { overflow-wrap:anywhere; }
+.skhub-source-directory { padding:10px 12px; border:1px solid var(--dsw-alias-border-l2); border-radius:10px; }
+.skhub-source-directory summary { cursor:pointer; font-weight:600; }
+.skhub-review { width:100%; display:grid; gap:8px; padding:12px; max-height:240px; overflow:auto; border:1px solid var(--dsw-alias-border-l2); border-radius:10px; background:var(--dsw-alias-bg-base); }
+.skhub-review-row { display:grid; gap:4px; padding-bottom:8px; border-bottom:1px solid var(--dsw-alias-border-l2); }
+.skhub-review-row:last-child { border-bottom:0; padding-bottom:0; }
+.skhub-review-row bdi { overflow-wrap:anywhere; }
 .skhub-dock {
   display: flex;
   align-items: center;
@@ -1774,6 +1856,12 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function matchesCatalogSkill(skill, query, categoryLabel, subcategoryLabel) {
+    const fields = [skill.slug, skill.name, skill.description, skill.group, skill.originalGroup, categoryLabel, skill.catalogSubcategory, subcategoryLabel, skill.sourceLabel, skill.sourceCommit, skill.sourcePath, skill.license, skill.note]
+      .filter(Boolean).join(' ').normalize('NFKD').toLowerCase().replace(/[\u064B-\u065F]/g, '');
+    return query.normalize('NFKD').toLowerCase().replace(/[\u064B-\u065F]/g, '').split(/\s+/).filter(Boolean).every((term) => fields.includes(term));
+  }
+
     function SkillsHubPanel({ initialSessionId = '', initialCwd = '', inDialog = false, onProjectMeta }) {
       const localeSvc = SkillsHubPanel._locale;
       const { lang, isRtl, t } = useLocaleLang(localeSvc);
@@ -1799,6 +1887,7 @@ window.__ModuleLoader__.load({
       const [configOpen, setConfigOpen] = useState(false);
       const [showPreview, setShowPreview] = useState(false);
       const [savingProject, setSavingProject] = useState(false);
+      const [reviewOpen, setReviewOpen] = useState(false);
       const [showPresetForm, setShowPresetForm] = useState(false);
       const [presetTitle, setPresetTitle] = useState('');
 
@@ -1828,6 +1917,8 @@ window.__ModuleLoader__.load({
       // Library tab state
       const [libSearch, setLibSearch] = useState('');
       const [libGroup, setLibGroup] = useState('all');
+      const [libSource, setLibSource] = useState('all');
+      const [libLicense, setLibLicense] = useState('all');
       const [libFavOnly, setLibFavOnly] = useState(false);
       const [libPageLimit, setLibPageLimit] = useState(40);
       const [viewingSlug, setViewingSlug] = useState('');
@@ -1850,6 +1941,7 @@ window.__ModuleLoader__.load({
           if (targetCwd) qs.set('cwd', targetCwd);
           const res = await apiGet(`/plugins/skills-hub/state?${qs.toString()}`);
           setData(res);
+          if (cwdOverride !== undefined) setReviewOpen(false);
           const resolvedRoot = res.projectRoot || targetCwd || '';
           setActiveCwd(resolvedRoot);
           setPathDraft(resolvedRoot);
@@ -1865,7 +1957,7 @@ window.__ModuleLoader__.load({
             setRulesFiles(Array.isArray(res.project.rulesFiles) ? res.project.rulesFiles : []);
             if (!(opts.preserveView ?? (cwdOverride === undefined))) {
               const favCount = Array.isArray(res.favoriteSkills) ? res.favoriteSkills.length : 0;
-              setActiveView(enabled.length > 0 ? 'active' : favCount > 0 ? 'favorites' : 'presets');
+              setActiveView(enabled.length > 0 ? 'active' : (res.recommendations?.recommendedSkills?.length || res.recommendations?.recommendedPresets?.length) ? 'recommended' : favCount > 0 ? 'favorites' : 'presets');
               setMktSubtopic('all');
               setSkillPageLimit(40);
             }
@@ -1921,8 +2013,8 @@ window.__ModuleLoader__.load({
       const applyPreset = (preset) => {
         const available = new Set((data?.librarySkills || []).map((s) => s.slug));
         setSelectedSkills((preset.skills || []).filter((s) => available.has(s)));
-        setPromptId(preset.promptId || '');
-        setCustomPrompt('');
+        // A preset changes the draft skill set, not hand-written instructions.
+        if (!customPrompt.trim()) setPromptId(preset.promptId || '');
       };
 
       const handleApplyProject = async () => {
@@ -1931,6 +2023,7 @@ window.__ModuleLoader__.load({
           setBanner({ kind: 'err', text: t('project.pathPlaceholder') });
           return;
         }
+        if (target !== activeCwd) { setBanner({ kind: 'err', text: t('project.loadBeforeApply') }); return; }
         setSavingProject(true);
         setBanner(null);
         try {
@@ -2228,7 +2321,7 @@ window.__ModuleLoader__.load({
         }
       };
 
-      const librarySkills = data?.librarySkills || [];
+      const librarySkills = (data?.librarySkills || []).map((s) => ({ ...s, originalGroup: s.group, group: s.catalogGroup || s.group }));
       const prompts = data?.prompts || [];
       const presets = data?.presets || [];
       const workspaces = data?.workspaces || [];
@@ -2240,7 +2333,9 @@ window.__ModuleLoader__.load({
       }
 
       const labelOf = (item) => (lang === 'en' && item.titleEn ? item.titleEn : item.title);
-      const groupTitle = (g) => GROUP_LABELS[lang]?.[g] || g;
+      const groupTitle = (g) => data?.catalog?.categories?.[g]?.[lang === 'ar' ? 1 : 0] || GROUP_LABELS[lang]?.[g] || g;
+      const subcategoryTitle = (g) => lang === 'ar' ? data?.catalog?.subtitles?.[g] || g : g;
+      const matchesSkill = (s, query) => matchesCatalogSkill(s, query, groupTitle(s.group), subcategoryTitle(s.catalogSubcategory));
       const favoriteSkills = data?.favoriteSkills || [];
       const favoriteSet = new Set(favoriteSkills);
       const skillsBySlug = new Map(librarySkills.map((s) => [s.slug, s]));
@@ -2271,17 +2366,12 @@ window.__ModuleLoader__.load({
       const q = searchQ.trim().toLowerCase();
       const globalSearchMatches = q === ''
         ? []
-        : librarySkills.filter((s) =>
-            s.slug.toLowerCase().includes(q) ||
-            s.description.toLowerCase().includes(q) ||
-            s.group.toLowerCase().includes(q) ||
-            groupTitle(s.group).toLowerCase().includes(q),
-          );
+        : librarySkills.filter((s) => matchesSkill(s, q)).sort((a,b) => Number(b.slug === q) - Number(a.slug === q) || Number(b.slug.startsWith(q)) - Number(a.slug.startsWith(q)));
 
       const isPresetActive = (preset) => {
         const a = [...(preset.skills || [])].sort().join(',');
         const b = [...selectedSkills].sort().join(',');
-        return a === b && (preset.promptId || '') === (promptId || '') && customPrompt.trim() === '';
+        return a === b && (customPrompt.trim() !== '' || (preset.promptId || '') === (promptId || ''));
       };
 
       const switchView = (nextView) => {
@@ -2303,6 +2393,7 @@ window.__ModuleLoader__.load({
             className: `skhub-skill-item${checked ? ' is-checked' : ''}`,
             onClick: () => toggleSkill(sk.slug),
             onKeyDown: (e) => {
+              if (e.target !== e.currentTarget) return;
               if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault();
                 toggleSkill(sk.slug);
@@ -2356,6 +2447,11 @@ window.__ModuleLoader__.load({
             ),
           ),
           h('div', { className: 'skhub-skill-desc', dir: descIsArabic ? 'rtl' : 'ltr' }, sk.description),
+          h('div', { className: 'skhub-skill-meta' },
+            sk.catalogSubcategory ? h('span', { className: 'skhub-badge' }, subcategoryTitle(sk.catalogSubcategory)) : null,
+            h('span', { className: 'skhub-muted', dir: 'auto' }, sk.sourceLabel || t('catalog.sourceUnknown')),
+            sk.sourceCommit ? h('bdi', { dir: 'ltr', className: 'skhub-badge', title: sk.sourceCommit }, sk.sourceCommit.slice(0,7)) : null,
+            h('span', { className: 'skhub-badge' + (sk.license ? '' : ' skhub-badge-warn') }, sk.license || t('catalog.licenseUnknown'))),
           sk.note
             ? h('span', { className: 'skhub-badge skhub-badge-warn', style: { alignSelf: 'flex-start' } }, sk.note)
             : null,
@@ -2416,6 +2512,16 @@ window.__ModuleLoader__.load({
             [...(savedProj.rulesFiles || [])].sort().join(',') !== [...rulesFiles].sort().join(',')
           )
         : false;
+
+      const reviewTargets = TARGET_DEFS.map((def) => {
+        const disk = data?.diskState?.targets?.[def.key] || {};
+        const wanted = syncTargets.includes(def.key) ? selectedSkills : [];
+        const managed = disk.managedSkills || [];
+        const unmanaged = disk.unmanagedSkills || [];
+        return { ...def, wanted, add: wanted.filter((s) => !managed.includes(s) && !unmanaged.includes(s)), remove: managed.filter((s) => !wanted.includes(s)), keep: wanted.filter((s) => managed.includes(s)), conflicts: wanted.filter((s) => unmanaged.includes(s)) };
+      }).filter((r) => syncTargets.includes(r.key) || r.remove.length);
+      const hasConflicts = reviewTargets.some((r) => r.conflicts.length);
+      const reviewReady = !!activeCwd && pathDraft.trim() === activeCwd && !loading;
 
       const renderProjectTab = () => {
         const count = selectedSkills.length;
@@ -2665,12 +2771,8 @@ window.__ModuleLoader__.load({
 
           // Category view (activeView is a group key)
           const groupSkills = librarySkills.filter((s) => s.group === activeView);
-          let viewItems = groupSkills;
-          if (activeView === 'marketing' && mktSubtopic !== 'all') {
-            const topic = MARKETING_SUBTOPICS.find((tItem) => tItem.id === mktSubtopic);
-            const topicSet = new Set(topic ? topic.slugs : []);
-            viewItems = groupSkills.filter((s) => topicSet.has(s.slug));
-          }
+          const subtopics = [...new Set(groupSkills.map((s) => s.catalogSubcategory).filter(Boolean))].sort();
+          const viewItems = mktSubtopic === 'all' ? groupSkills : groupSkills.filter((s) => s.catalogSubcategory === mktSubtopic);
           const shown = viewItems.slice(0, skillPageLimit);
           const remaining = Math.max(0, viewItems.length - shown.length);
           const anySelectedInView = viewItems.some((s) => selectedSet.has(s.slug));
@@ -2705,7 +2807,7 @@ window.__ModuleLoader__.load({
                   : null,
               ),
             ),
-            activeView === 'marketing'
+            subtopics.length > 1
               ? h(
                   'div',
                   { key: 'subrail', className: 'skhub-filter-rail' },
@@ -2722,22 +2824,20 @@ window.__ModuleLoader__.load({
                     t('project.allGroups'),
                     h('span', { className: 'skhub-tab-count skhub-num' }, String(groupSkills.length)),
                   ),
-                  ...MARKETING_SUBTOPICS.map((sub) => {
-                    const subSet = new Set(sub.slugs);
-                    const subCount = groupSkills.filter((s) => subSet.has(s.slug)).length;
-                    if (subCount === 0) return null;
+                  ...subtopics.map((sub) => {
+                    const subCount = groupSkills.filter((s) => s.catalogSubcategory === sub).length;
                     return h(
                       'button',
                       {
-                        key: sub.id,
+                        key: sub,
                         type: 'button',
-                        className: `skhub-filter-pill${mktSubtopic === sub.id ? ' is-active' : ''}`,
+                        className: `skhub-filter-pill${mktSubtopic === sub ? ' is-active' : ''}`,
                         onClick: () => {
-                          setMktSubtopic(sub.id);
+                          setMktSubtopic(sub);
                           setSkillPageLimit(40);
                         },
                       },
-                      lang === 'ar' ? sub.ar : sub.en,
+                      subcategoryTitle(sub),
                       h('span', { className: 'skhub-tab-count skhub-num' }, String(subCount)),
                     );
                   }),
@@ -2761,6 +2861,9 @@ window.__ModuleLoader__.load({
         return h(
           'div',
           { className: 'skhub-stack', style: { gap: '12px' } },
+          h('section', { className: 'skhub-overview' },
+            h('div', null, h('div', { className: 'skhub-overview-kicker' }, 'DSH SKILLS HUB'), h('h2', { className:'skhub-overview-title' }, t('project.workspace')), h('div', { className:'skhub-overview-sub' }, t('project.workspaceHint'))),
+            h('div', { className:'skhub-overview-metrics' }, ...[['metricLibrary',librarySkills.length],['metricActive',selectedSkills.length],['metricRecommended',recSkills.length]].map(([k,n])=>h('div',{key:k,className:'skhub-metric'},h('strong',null,String(n)),h('span',null,t('project.'+k)))))),
           // 1. Slim Project Bar
           h(
             'div',
@@ -3141,6 +3244,23 @@ window.__ModuleLoader__.load({
           { className: 'skhub-section' },
           h('span', { className: 'skhub-section-title' }, icon('gitBranch', 15), t('add.gitTitle')),
           h('div', { className: 'skhub-muted' }, t('add.gitHint')),
+          h('details', { className: 'skhub-source-directory' },
+            h('summary', null, t('catalog.sourcesTitle')),
+            h('p', { className: 'skhub-muted' }, t('catalog.sourcesHint')),
+            ...(data?.catalog?.sources || []).map((source) => h('div', { key: source.repo, className: 'skhub-list-row' },
+              h('div', null, h('bdi', { dir: 'ltr', className: 'skhub-mono' }, source.repo), h('div', { className: 'skhub-muted' }, lang === 'ar' ? source.ar : source.en)),
+              source.kind === 'index' ? h('a', { href:source.url, target:'_blank', rel:'noopener noreferrer', className:'skhub-badge' }, t('catalog.index')) : h('button', { type: 'button', className: 'skhub-btn skhub-btn-sm', onClick: () => setGitUrl(source.url) }, t('project.loadPath'))))),
+          h('details', { className: 'skhub-source-directory' },
+            h('summary', null, t('catalog.curated'), ' (', (data?.catalog?.curated?.sources || []).length, ')'),
+            h('p', { className: 'skhub-muted' }, t('catalog.curatedHint')),
+            ...(data?.catalog?.curated?.sources || []).map(source => h('div', { key:source.id, className:'skhub-list-row' },
+              h('div', null, h('bdi', {dir:'ltr', className:'skhub-mono'}, source.name),
+                h('div', {className:'skhub-muted'}, lang === 'ar' ? source.ar : source.en),
+                h('div', {className:'skhub-muted', dir:'auto'}, t('catalog.' + source.status), ' · ', source.declaredLicense, ' · 0/', source.reviewGates.length)),
+              h('a', {href:source.url,target:'_blank',rel:'noopener noreferrer',className:'skhub-badge'},t('catalog.readSource')))),
+            h('p', {className:'skhub-muted'}, t('catalog.plans')),
+            ...(data?.catalog?.curated?.presets || []).map(p => h('div', {key:p.id,className:'skhub-list-row'},
+              h('div',null,h('strong',null,lang==='ar'?p.ar:p.name),h('div',{className:'skhub-muted',dir:'auto'},p.sourceIds.join(' · ')))))),
           h('input', {
             className: 'skhub-input skhub-mono skhub-input-ltr',
             dir: 'ltr',
@@ -3468,13 +3588,9 @@ window.__ModuleLoader__.load({
         const items = librarySkills.filter((s) => {
           if (libFavOnly && !favoriteSet.has(s.slug) && !s.favorite) return false;
           if (libGroup !== 'all' && s.group !== libGroup) return false;
-          if (lq === '') return true;
-          return (
-            s.slug.toLowerCase().includes(lq) ||
-            s.description.toLowerCase().includes(lq) ||
-            s.group.toLowerCase().includes(lq) ||
-            groupTitle(s.group).toLowerCase().includes(lq)
-          );
+          if (libSource !== 'all' && (s.sourceLabel || 'unknown') !== libSource) return false;
+          if (libLicense !== 'all' && (s.license || 'unknown') !== libLicense) return false;
+          return matchesSkill(s, lq);
         });
         const shownLibItems = items.slice(0, libPageLimit);
         const remainingLib = Math.max(0, items.length - shownLibItems.length);
@@ -3497,7 +3613,7 @@ window.__ModuleLoader__.load({
             ),
             h(
               'div',
-              { className: 'skhub-row', style: { flexWrap: 'nowrap' } },
+              { className: 'skhub-row skhub-library-controls', style: { flexWrap: 'nowrap' } },
               h(
                 'div',
                 { className: 'skhub-search-wrap', style: { flex: 1 } },
@@ -3554,13 +3670,18 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'skhub-tab-count skhub-num' }, String(favoriteSkills.length)),
               ),
             ),
+            h('div', { className: 'skhub-filter-rail' },
+              h('select', { className: 'skhub-select', style: { width: 'auto' }, value: libSource, 'aria-label': t('catalog.sourceAll'), onChange: (e) => { setLibSource(e.target.value); setLibPageLimit(40); } },
+                h('option', { value: 'all' }, t('catalog.sourceAll')), ...[...new Set(librarySkills.map((s) => s.sourceLabel || 'unknown'))].sort().map((v) => h('option', { key: v, value: v }, v === 'unknown' ? t('catalog.sourceUnknown') : v))),
+              h('select', { className: 'skhub-select', style: { width: 'auto' }, value: libLicense, 'aria-label': t('catalog.licenseAll'), onChange: (e) => { setLibLicense(e.target.value); setLibPageLimit(40); } },
+                h('option', { value: 'all' }, t('catalog.licenseAll')), ...[...new Set(librarySkills.map((s) => s.license || 'unknown'))].sort().map((v) => h('option', { key: v, value: v }, v === 'unknown' ? t('catalog.licenseUnknown') : v)))),
             items.length === 0
               ? h('div', { className: 'skhub-muted' }, t('project.noSkills'))
               : shownLibItems.map((s) => {
                   const descIsArabic = hasArabicText(s.description);
                   return h(
                     'div',
-                    { key: s.slug, className: 'skhub-list-row' },
+                    { key: s.slug, className: 'skhub-list-row skhub-library-entry' },
                     h(
                       'div',
                       { style: { flex: 1, minWidth: 0 } },
@@ -3569,7 +3690,10 @@ window.__ModuleLoader__.load({
                         { className: 'skhub-row', style: { gap: '6px' } },
                         h('bdi', { dir: 'ltr', className: 'skhub-mono', style: { fontWeight: 600 } }, s.slug),
                         h('span', { className: 'skhub-badge' }, groupTitle(s.group)),
-                        s.license ? h('span', { className: 'skhub-badge' }, s.license) : null,
+                        s.catalogSubcategory ? h('span', { className: 'skhub-badge' }, subcategoryTitle(s.catalogSubcategory)) : null,
+                        h('span', { className: 'skhub-muted', dir: 'auto' }, s.sourceLabel || t('catalog.sourceUnknown')),
+                        s.sourceCommit ? h('bdi', { dir:'ltr', className:'skhub-badge', title:s.sourceCommit }, s.sourceCommit.slice(0,7)) : null,
+                        h('span', { className: 'skhub-badge' + (s.license ? '' : ' skhub-badge-warn') }, s.license || t('catalog.licenseUnknown')),
                         s.note ? h('span', { className: 'skhub-badge skhub-badge-warn' }, s.note) : null,
                       ),
                       h('div', { className: 'skhub-skill-desc', dir: descIsArabic ? 'rtl' : 'ltr' }, s.description),
@@ -3746,6 +3870,15 @@ window.__ModuleLoader__.load({
           ? h(
               'div',
               { className: 'skhub-dock' },
+              reviewOpen ? h('div', { className: 'skhub-review', role: 'region', 'aria-label': t('project.review') },
+                h('strong', null, t('project.review')),
+                h('div', { className: 'skhub-muted' }, reviewReady ? t('project.reviewHint') : t('project.loadBeforeApply')),
+                reviewReady ? h('bdi', { dir: 'ltr', className: 'skhub-mono' }, activeCwd) : null,
+                ...(reviewReady ? reviewTargets.map((r) => h('div', { key: r.key, className: 'skhub-review-row' },
+                  h('bdi', { dir: 'ltr', className: 'skhub-mono' }, r.dir),
+                  ...[['reviewAdd', r.add], ['reviewRemove', r.remove], ['reviewKeep', r.keep], ['reviewConflict', r.conflicts]].filter(([,v]) => v.length).map(([k,v]) => h('div', { key: k, className: k === 'reviewConflict' ? 'skhub-badge skhub-badge-warn' : 'skhub-muted' }, t('project.' + k), ': ', h('bdi', { dir: 'ltr' }, v.join(', ')))),
+                  !r.add.length && !r.remove.length && !r.keep.length && !r.conflicts.length ? h('span', { className: 'skhub-muted' }, t('project.reviewNoChange')) : null)) : []),
+                h('div', { className: 'skhub-muted' }, t('project.rulesTitle'), ': ', rulesFiles.join(', ') || '—')) : null,
               h(
                 'div',
                 { className: 'skhub-row' },
@@ -3768,9 +3901,10 @@ window.__ModuleLoader__.load({
                 h('button', {
                   type: 'button',
                   className: 'skhub-btn skhub-btn-primary',
-                  disabled: savingProject,
-                  onClick: () => void handleApplyProject(),
-                }, icon('check', 14), savingProject ? t('project.applying') : t('project.apply')),
+                  disabled: savingProject || (reviewOpen && (!reviewReady || hasConflicts)),
+                  onClick: () => reviewOpen ? void handleApplyProject() : setReviewOpen(true),
+                }, icon('check', 14), savingProject ? t('project.applying') : reviewOpen ? t('project.apply') : t('project.review')),
+                reviewOpen ? h('button', { type: 'button', className: 'skhub-btn skhub-btn-ghost', onClick: () => setReviewOpen(false) }, t('project.cancel')) : null,
               ),
             )
           : null,

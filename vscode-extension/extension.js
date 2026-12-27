@@ -237,15 +237,64 @@ async function applyQuickPreset() {
     placeHolder: `Choose a Starter Preset to apply to ${path.basename(cwd)}`,
   })
   if (!chosen) return
-  const res = service.applyProject({
-    projectRoot: cwd,
-    enabledSkills: chosen.preset.skills,
-    promptId: chosen.preset.promptId,
-    syncTargets: state.project?.syncTargets,
-    rulesFiles: state.project?.rulesFiles,
-    autoInject: state.project?.autoInject,
-    gitExclude: state.project?.gitExclude,
-  })
+  // The command palette must not bypass review: show the exact per-target
+  // delta, keep the custom prompt, and refuse to apply a stale confirmation.
+  const makeReview = (snapshot) => {
+    const preset = snapshot.presets.find(p => p.id === chosen.preset.id)
+    if (!snapshot.project || !preset) return null
+    const wanted = [...new Set(preset.skills)]
+    const available = new Set(snapshot.librarySkills.map(s => s.slug))
+    const missing = wanted.filter(s => !available.has(s))
+    const project = snapshot.project
+    const lines = []
+    const conflicts = []
+    for (const key of snapshot.availableTargets) {
+      const disk = snapshot.diskState.targets[key]
+      const active = project.syncTargets.includes(key)
+      const selected = active ? wanted : []
+      const add = selected.filter(s => !disk.dirSkills.includes(s))
+      const remove = disk.managedSkills.filter(s => !selected.includes(s))
+      const keep = selected.filter(s => disk.managedSkills.includes(s))
+      const clash = selected.filter(s => disk.unmanagedSkills.includes(s))
+      conflicts.push(...clash.map(s => '.' + key + '/skills/' + s))
+      if (active || remove.length) lines.push(
+        '.' + key + '/skills: Add [' + add.join(', ') + '] · Remove [' + remove.join(', ') + '] · Sync/keep [' + keep.join(', ') + ']',
+      )
+    }
+    const payload = {
+      projectRoot: snapshot.projectRoot, enabledSkills: wanted, promptId: preset.promptId,
+      customPrompt: project.customPrompt, syncTargets: project.syncTargets, rulesFiles: project.rulesFiles,
+      autoInject: project.autoInject, gitExclude: project.gitExclude,
+    }
+    return { payload, lines, missing, conflicts, signature: JSON.stringify({ payload, lines, missing, conflicts, activeRules: snapshot.diskState.activeRulesFiles }) }
+  }
+  const review = makeReview(service.getState({ cwd }))
+  if (!review || review.missing.length || review.conflicts.length) {
+    vscode.window.showWarningMessage('Skills Hub: Preset cannot be applied. Missing skills: ' + (review?.missing.join(', ') || 'none') +
+      '. Conflicting manual skills: ' + (review?.conflicts.join(', ') || 'none') + '. Review in the Skills Hub manager.')
+    return
+  }
+  const confirm = 'Apply reviewed changes'
+  const answer = await vscode.window.showWarningMessage(
+    'Skills Hub: Review preset changes for ' + review.payload.projectRoot,
+    { modal: true, detail: review.lines.join('\n') + '\nRules: ' + (review.payload.rulesFiles.join(', ') || 'none') +
+      '\nStarter prompt: ' + (review.payload.promptId || 'none') +
+      '\nSaved custom prompt will be preserved. Manual skills are not modified.' },
+    confirm,
+  )
+  if (answer !== confirm) return
+  const latest = makeReview(service.getState({ cwd }))
+  if (!latest || latest.signature !== review.signature) {
+    vscode.window.showWarningMessage('Skills Hub: Project changed during review. Please review the preset again.')
+    return
+  }
+  let res
+  try {
+    res = service.applyProject(latest.payload)
+  } catch (error) {
+    vscode.window.showErrorMessage('Skills Hub: ' + (error instanceof Error ? error.message : String(error)))
+    return
+  }
   await refreshStatusBar()
   vscode.window.showInformationMessage(
     `Skills Hub: Synced ${res.syncResult.synced.length} skill(s) to ${res.syncResult.syncedTargets.join(', ')}.`,

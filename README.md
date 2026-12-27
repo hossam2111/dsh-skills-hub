@@ -6,9 +6,26 @@
 
 ---
 
-## التحميل المباشر (GitHub Releases)
+## تحديث 1.4.0 — مساحة عمل آمنة ومنظمة
 
-حمّل النسخة الجاهزة فورًا من [صفحة الإصدارات (Releases)](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
+- 9 تصنيفات وظيفية للمكتبة مع تصنيفات فرعية، دون تغيير اسم المهارة أو التصنيف المسجل بواسطة المستخدم.
+- البحث متعدد الكلمات في الاسم والوصف والمصدر والترخيص؛ تصفية المكتبة حسب المصدر والترخيص، وإظهار بيانات المصدر والإصدار المسجل.
+- دليل مصادر مفتوحة للاكتشاف والاستيراد الانتقائي، بدون تحميل أو تشغيل تلقائي.
+- يبدأ المشروع الجديد على التوصيات عندما تكون متاحة، وتظل تعليمات المشروع المخصصة محفوظة عند اختيار قالب.
+- معاينة ما سيضاف أو يحذف أو يزامن لكل محرر قبل Apply. عند تعارض اسم مهارة مع ملفات غير مدارة، يتوقف التطبيق قبل أي تغيير وتظل الملفات المحلية كما هي.
+- استيراد Git يسجل معرّف commit ومسار المهارة. البيانات الوصفية والتراخيص المعروضة ليست شهادة مراجعة أمنية.
+
+## تجربة 1.4.0 (نسخة المراجعة)
+
+**لتجربة الواجهة الجديدة في المحرر:** حمّل [إضافة VSIX 1.4.0 للمراجعة (83,821 بايت)](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) عبر زر Download raw file في GitHub، ثم ثبّتها من Extensions: Install from VSIX. [الكود المصدري المطابق](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088) متاح أيضًا للتجربة المحلية.
+
+**ملاحظة:** ملف VSIX يثبّت مدير المهارات فقط، ولا يثبّت مكتبة الـ 265 مهارة. قد تبدأ مكتبتك فارغة على جهاز جديد؛ هذا طبيعي. افتح My Library واستورد مهارة موثوقة واحدة أو حزمة راجعتها من Import Library Bundle (JSON). الاستيراد يضيفها للمكتبة فقط؛ مزامنتها مع المشروع تحتاج مراجعة وتأكيد منفصلين.
+
+هذه نسخة مراجعة في PR #2 وليست إصدارًا عامًا منشورًا. عند التحقق في 26 ديسمبر 2026 كان `releases/latest` يشير إلى **1.2.0**؛ الحزمة الشاملة أدناه ليست حزمة 1.4.0.
+
+## التحميل المباشر (الإصدار العام السابق — GitHub Releases)
+
+لتحميل الإصدار العام، استخدم [صفحة الإصدارات (Releases)](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
 
 | الحزمة / الملف | المحتوى | رابط التحميل المباشر |
 | --- | --- | --- |
@@ -63,6 +80,7 @@ cd dsh-skills-hub
 ```
 - **Windows:** `.\install.ps1` (ولاستيراد حزمة المهارات مباشرة: `.\install.ps1 -ImportBundle path\to\starter-skills-265.json`)
 - **macOS / Linux:** `chmod +x install.sh && ./install.sh`
+- **لتجربة 1.4.0 من المصدر بدل الإصدار العام:** بعد نسخ المستودع، نفّذ `git checkout 61f6c45d08f96da8ebc51364b64195d9fc2f8088`.
 - **واجهة ويب مستقلة بدون ZadLoop أو IDE:**
   ```bash
   node bin/skills-hub.mjs ui --cwd /path/to/project
@@ -74,9 +92,25 @@ cd dsh-skills-hub
 
 Cross-IDE AI Skills & Starter Prompt hub for **ZadLoop**, **VS Code / Cursor / Windsurf / Antigravity IDE**, **Claude Code**, and **Standalone CLI / Local Browser UI**. Licensed under **MIT**.
 
-## Direct Downloads (GitHub Releases)
+## 1.4.0 — safer, organized workspace
 
-Grab ready-to-use packages from [GitHub Releases](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
+- Nine functional categories and subcategories without changing saved skill slugs or user-defined groups.
+- Multi-term search, source/license filters, visible provenance and a curated source directory for selective importing.
+- Recommendation-first onboarding, retained custom prompts when a starter pack is selected, and per-editor review of planned changes.
+- Sync stops before any project mutations if a requested skill path already exists outside Skills Hub's managed manifest.
+- New Git imports pin their source revision and record the commit/path. Source and license metadata are not a security audit.
+
+## Try 1.4.0 (review build)
+
+**To test the new editor workspace:** download the [1.4.0 review VSIX (83,821 bytes)](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) using GitHub's Download raw file option, then use Extensions: Install from VSIX. The [matching source revision](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088) is also available for local testing.
+
+**Note:** the VSIX installs the manager, not the 265-skill collection. A clean local library may be empty. Open My Library and import a reviewed skill, or use Skills Hub: Import Library Bundle (JSON) for a reviewed bundle. Import adds to your library; applying skills to a project requires a separate preview and confirmation.
+
+This is a PR #2 review build, not a published release. As checked December 26, 2026, `releases/latest` points to **1.2.0**; the all-in-one kit below is not a 1.4.0 kit.
+
+## Direct Downloads (previous public release — GitHub Releases)
+
+For the public release, use [GitHub Releases](https://github.com/hossam2111/dsh-skills-hub/releases/latest):
 
 - **All-in-One Kit (`zadloop-skills-kit.zip` — Windows `Setup.bat` + ZadLoop `dsh-skills-hub` & [`dsh-agy-link`](https://github.com/hossam2111/dsh-agy-link) + `.vsix` + 265 Starter Skills):** [Download `zadloop-skills-kit.zip`](https://github.com/hossam2111/dsh-skills-hub/releases/latest/download/zadloop-skills-kit.zip)
 - **VS Code / Antigravity IDE / Cursor Extension (`.vsix`):** [Download `skills-hub-latest.vsix`](https://github.com/hossam2111/dsh-skills-hub/releases/latest/download/skills-hub-latest.vsix)
@@ -118,7 +152,7 @@ chmod +x install.sh
 
 ### 3. VS Code / Antigravity IDE / Cursor Extension Only
 
-Install directly from the release asset [`skills-hub-latest.vsix`](https://github.com/hossam2111/dsh-skills-hub/releases/latest/download/skills-hub-latest.vsix) or build from source:
+For the new 1.4.0 workspace, install the [review VSIX](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) or build from the [matching 1.4.0 source](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088). The public release asset is a different build. To build and install from a checkout of the review source:
 
 ```powershell
 node scripts/build-vsix.mjs
@@ -149,3 +183,12 @@ node bin/skills-hub.mjs import starter-skills-265.json
 ## License
 
 [MIT](LICENSE)
+
+### Skills Hub product workspace (1.4)
+The standalone browser and VS Code Webview use the same workspace: Overview, Discover, My Library, Projects, Sync, Prompts and Settings. Select a project folder, choose skills, switch to Sync to select IDE targets and review the per-target changes, then confirm. The Overview lists previously saved projects. Local custom prompts and draft selections are retained while navigating and refreshing the library.
+
+For an **interactive browser-only preview** using public starter metadata, run:
+```sh
+node scripts/build-browser-preview.mjs /path/to/starter-skills-265.json skills-hub-preview.html
+```
+Open the HTML file. The demo uses the actual interface with sample public skill metadata and a synthetic project (not a scan of your repository), but simulates sync in memory; it does not write to projects or IDEs, install skills, or fetch third-party repositories. For actual local operations run `node bin/skills-hub.mjs ui --cwd /path/to/project` or install the tracked VSIX. Import the starter bundle into the local library only after reviewing its contents; imported skills are not automatically applied.
