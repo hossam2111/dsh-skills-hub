@@ -19,6 +19,8 @@
 
 **لتجربة الواجهة الجديدة في المحرر:** حمّل [إضافة VSIX 1.4.0 للمراجعة (83,821 بايت)](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) عبر زر Download raw file في GitHub، ثم ثبّتها من Extensions: Install from VSIX. [الكود المصدري المطابق](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088) متاح أيضًا للتجربة المحلية.
 
+**ملاحظة:** ملف VSIX يثبّت مدير المهارات فقط، ولا يثبّت مكتبة الـ 265 مهارة. قد تبدأ مكتبتك فارغة على جهاز جديد؛ هذا طبيعي. افتح My Library واستورد مهارة موثوقة واحدة أو حزمة راجعتها من Import Library Bundle (JSON). الاستيراد يضيفها للمكتبة فقط؛ مزامنتها مع المشروع تحتاج مراجعة وتأكيد منفصلين.
+
 هذه نسخة مراجعة في PR #2 وليست إصدارًا عامًا منشورًا. عند التحقق في 26 ديسمبر 2026 كان `releases/latest` يشير إلى **1.2.0**؛ الحزمة الشاملة أدناه ليست حزمة 1.4.0.
 
 ## التحميل المباشر (الإصدار العام السابق — GitHub Releases)
@@ -101,6 +103,8 @@ Cross-IDE AI Skills & Starter Prompt hub for **ZadLoop**, **VS Code / Cursor / W
 ## Try 1.4.0 (review build)
 
 **To test the new editor workspace:** download the [1.4.0 review VSIX (83,821 bytes)](https://github.com/hossam2111/dsh-skills-hub/blob/61f6c45d08f96da8ebc51364b64195d9fc2f8088/dist/skills-hub-latest.vsix) using GitHub's Download raw file option, then use Extensions: Install from VSIX. The [matching source revision](https://github.com/hossam2111/dsh-skills-hub/tree/61f6c45d08f96da8ebc51364b64195d9fc2f8088) is also available for local testing.
+
+**Note:** the VSIX installs the manager, not the 265-skill collection. A clean local library may be empty. Open My Library and import a reviewed skill, or use Skills Hub: Import Library Bundle (JSON) for a reviewed bundle. Import adds to your library; applying skills to a project requires a separate preview and confirmation.
 
 This is a PR #2 review build, not a published release. As checked December 26, 2026, `releases/latest` points to **1.2.0**; the all-in-one kit below is not a 1.4.0 kit.
 
@@ -187,4 +191,4 @@ For an **interactive browser-only preview** using public starter metadata, run:
 ```sh
 node scripts/build-browser-preview.mjs /path/to/starter-skills-265.json skills-hub-preview.html
 ```
-Open the HTML file. The demo uses the actual interface, but simulates sync in memory; it does not write to projects or IDEs, install skills, or fetch third-party repositories. For actual local operations run `node bin/skills-hub.mjs ui --cwd /path/to/project` or install the tracked VSIX. Import the starter bundle into the local library only after reviewing its contents; imported skills are not automatically applied.
+Open the HTML file. The demo uses the actual interface with sample public skill metadata and a synthetic project (not a scan of your repository), but simulates sync in memory; it does not write to projects or IDEs, install skills, or fetch third-party repositories. For actual local operations run `node bin/skills-hub.mjs ui --cwd /path/to/project` or install the tracked VSIX. Import the starter bundle into the local library only after reviewing its contents; imported skills are not automatically applied.
